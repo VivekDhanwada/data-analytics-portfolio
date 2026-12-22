@@ -14,7 +14,7 @@ An Excel and Power Query project covering month-end accruals, Scope 2 emissions 
 | By brand | Brand A $88,146.24, Brand B $32,271.45 |
 | Accrual method | 114 stores on actual readings, 40 on estimates, 3 on reviewer overrides; 31.9% of the value from estimates and overrides |
 | Scope 2 emissions | 845.2 tCO2-e, location-based (740.9 from actual kWh, 95.0 estimated, 9.3 override) |
-| Reconciliation | Net variance on 132 matched invoices $2,466.77; 10 stores over both materiality thresholds; 14 stores with no invoice yet |
+| Reconciliation | Net variance on 142 invoiced stores $2,466.77; 10 stores over both materiality thresholds; 14 stores with no invoice yet |
 | Benchmarking | 351 stores compared with similar stores; 56 flagged for investigation, 5 of them Priority |
 | Rejected readings | $11,398.66 not booked by rejecting the two spike readings |
 | Data issues | 22 found (14 blocking, 8 for review); all 22 resolved before release |
@@ -24,12 +24,13 @@ An Excel and Power Query project covering month-end accruals, Scope 2 emissions 
 
 | File | What it is |
 |---|---|
-| `Retail_Electricity_Reporting_and_Reconciliation.xlsx` | The workbook. Open the 00 Read Me tab first. |
+| `Vivek_Dhanwada_Retail_Electricity_Reporting.xlsx` | The workbook. Open the 00 Read Me tab first. |
 | `data/stores.csv` | Store master: brand, state, floor area, cost centre, open and close dates |
 | `data/consumption_2026-09.csv` to `consumption_2026-11.csv` | Monthly meter readings, with the date each reading became available |
 | `data/invoices_2026-10.csv`, `invoices_2026-11.csv` | Supplier invoices and credit notes, with received dates |
 | `data/reference_tariffs_illustrative.csv` | One illustrative rate per state |
 | `data_refresh_test/` | December files used to test the monthly refresh (not part of the October close) |
+| `power_query/` | The M code for the two queries (also inside the workbook) |
 
 ## How the workbook flows
 
@@ -59,7 +60,7 @@ An Excel and Power Query project covering month-end accruals, Scope 2 emissions 
 ## Method
 
 - **Cutoff:** the October books close on what is known by 5 November 2026. Readings and invoices that arrive later never change the October accrual.
-- **What is accrued:** a store whose October invoice arrived by the cutoff goes through accounts payable. Every other active store is accrued unless a data issue prevents it; those stores are listed on tab 10 and the journal cannot be released until they are resolved.
+- **What is accrued:** an active store whose October invoice arrived by the cutoff goes through accounts payable. Every other active store is accrued unless a data issue prevents it; those stores are listed on tab 10 and the journal cannot be released until they are resolved.
 - **How kWh is set,** in order of preference:
   1. The actual meter reading, or the kWh on an invoice received by the cutoff
   2. Last month's kWh scaled by the number of days
@@ -111,7 +112,7 @@ Capacity is 3,500 rows per data table and store-month rows through March 2027. A
 
 - **Excel:** the workbook was tested in Excel 2021 for Windows (Version 2611): every headline figure checked against expected values, the Power Query setup and refresh test run, then saved and reopened.
 - **Independent recalculation:** every headline figure (journal, brand split, method counts, reconciliation, Scope 2, benchmarking, spike sensitivity, issue counts) was checked against a separate recalculation from the source CSVs.
-- **Control tests:** each correction, override and log entry was removed one at a time to confirm the issue returned to open and the right release status was blocked.
+- **Control tests:** corrections, exclusions and overrides were removed or invalidated one at a time to confirm the blocking issue reopened and the relevant release status changed. Logging an issue alone does not clear it.
 - **Approval tests:** a data change after approval does not change the approved journal or its reversal.
 
 ## Practices applied
